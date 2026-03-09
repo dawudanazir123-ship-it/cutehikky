@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghana Online Store - Shop Now</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background: #f5f6fa; color: #2d3436; }
+.header { background: linear-gradient(135deg, #006400, #228B22); color: white; padding: 15px 20px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+.header-content { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+.logo { font-size: 1.8em; font-weight: bold; }
+.nav-links { display: flex; gap: 20px; align-items: center; }
+.nav-links a { color: white; text-decoration: none; padding: 8px 15px; border-radius: 5px; transition: 0.3s; cursor: pointer; }
+.nav-links a:hover { background: rgba(255,255,255,0.2); }
+.cart-icon { position: relative; background: #DC143C; padding: 8px 15px; border-radius: 20px; cursor: pointer; }
+.cart-count { position: absolute; top: -8px; right: -8px; background: #FFD700; color: #000; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85em; }
+.hero { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 60px 20px; text-align: center; }
+.hero h1 { font-size: 2.5em; margin-bottom: 15px; }
+.hero p { font-size: 1.2em; opacity: 0.9; }
+.container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
+.section-title { font-size: 2em; margin-bottom: 25px; color: #006400; text-align: center; }
+.products-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); 
+    gap: 15px; 
+}
+.product-card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: 0.3s; }
+.product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.product-image { 
+    width: 100%; 
+    height: 180px; 
+    object-fit: cover; 
+    background: #f0f0f0; 
+}
+.product-info { 
+    padding: 12px; 
+}
+.product-name { 
+    font-size: 1em; 
+    font-weight: bold; 
+    margin-bottom: 6px; 
+    color: #2d3436; 
+}
+.product-description { color: #636e72; font-size: 0.9em; margin-bottom: 12px; line-height: 1.5; }
+.product-price { 
+    font-size: 1.2em; 
+    color: #DC143C; 
+    font-weight: bold; 
+    margin-bottom: 10px; 
+}
+.add-to-cart { width: 100%; padding: 12px; background: #006400; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; }
+.add-to-cart:hover { background: #228B22; }
+.add-to-cart:disabled { background: #b2bec3; cursor: not-allowed; }
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center; }
+.modal.active { display: flex; }
+.modal-content { background: white; padding: 30px; border-radius: 15px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px solid #f1f2f6; }
+.modal-header h2 { color: #006400; }
+.close-btn { background: none; border: none; font-size: 2em; cursor: pointer; color: #636e72; }
+.cart-item { display: flex; gap: 15px; padding: 15px; background: #f8f9fa; border-radius: 10px; margin-bottom: 15px; align-items: center; }
+.cart-item-image { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; }
+.cart-item-info { flex: 1; }
+.cart-item-name { font-weight: bold; margin-bottom: 5px; }
+.cart-item-price { color: #DC143C; font-weight: bold; }
+.cart-item-actions { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.qty-btn { width: 30px; height: 30px; border: none; background: #006400; color: white; border-radius: 5px; cursor: pointer; font-weight: bold; }
+.cart-total { font-size: 1.5em; font-weight: bold; color: #006400; text-align: right; margin: 20px 0; padding-top: 15px; border-top: 2px solid #f1f2f6; }
+.checkout-btn { width: 100%; padding: 15px; background: #25D366; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 1.1em; }
+.admin-panel, .settings-panel { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #2d3436; }
+.form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 2px solid #dfe6e9; border-radius: 8px; font-size: 1em; }
+.form-group input:focus, .form-group textarea:focus { border-color: #006400; outline: none; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.image-upload { border: 3px dashed #006400; border-radius: 10px; padding: 30px; text-align: center; cursor: pointer; transition: 0.3s; background: #f8f9fa; }
+.image-upload:hover { background: #e8f5e9; border-color: #228B22; }
+.image-preview { max-width: 100%; max-height: 200px; margin-top: 15px; border-radius: 8px; }
+.btn { padding: 12px 25px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; }
+.btn-primary { background: #006400; color: white; }
+.btn-danger { background: #DC143C; color: white; }
+.btn-success { background: #25D366; color: white; }
+.btn-secondary { background: #636e72; color: white; }
+.product-list { margin-top: 30px; }
+.product-list table { width: 100%; border-collapse: collapse; }
+.product-list th, .product-list td { padding: 12px; text-align: left; border-bottom: 1px solid #dfe6e9; }
+.product-list th { background: #f1f2f6; font-weight: 600; }
+.product-list img { width: 60px; height: 60px; object-fit: cover; border-radius: 5px; }
+.action-btns { display: flex; gap: 8px; }
+.action-btn { padding: 6px 12px; border: none; border-radius: 5px; cursor: pointer; font-size: 0.9em; }
+.checkout-form { background: #f8f9fa; padding: 25px; border-radius: 10px; margin-top: 20px; }
+.notification { position: fixed; top: 20px; right: 20px; padding: 15px 25px; background: #006400; color: white; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); transform: translateY(-150%); transition: 0.3s; z-index: 3000; }
+.notification.active { transform: translateY(0); }
+.notification.error { background: #DC143C; }
+.admin-lock { background: #f8f9fa; padding: 25px; border-radius: 10px; text-align: center; margin-bottom: 25px; border: 2px solid #e0e0e0; }
+.admin-lock.unlocked { background: #e8f5e9; border-color: #006400; }
+.admin-lock h3 { color: #006400; margin-bottom: 15px; }
+.admin-lock input { width: 100%; max-width: 300px; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; margin-bottom: 10px; font-size: 1em; }
+.admin-lock input:focus { border-color: #006400; outline: none; }
+.admin-status { padding: 10px; border-radius: 8px; margin-top: 10px; font-weight: 600; }
+.admin-status.locked { background: #ffebee; color: #DC143C; }
+.admin-status.unlocked { background: #e8f5e9; color: #006400; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; margin-bottom: 20px; }
+.stat-card { background: linear-gradient(135deg, #006400, #228B22); color: white; padding: 20px; border-radius: 15px; text-align: center; }
+.stat-card h3 { font-size: 2em; margin-bottom: 5px; }
+.stat-card p { opacity: 0.95; font-size: 0.9em; }
+@media (max-width: 768px) {
+    .header-content { flex-direction: column; text-align: center; }
+    .nav-links { flex-wrap: wrap; justify-content: center; }
+    .hero h1 { font-size: 1.8em; }
+    .form-row { grid-template-columns: 1fr; }
+    .products-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+}
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+<div class="header-content">
+<div class="logo" id="shopLogo">🛒 Ghana Store</div>
+<div class="nav-links">
+<a onclick="showPage('shop')">🏪 Shop</a>
+<a onclick="showPage('admin')">⚙️ Admin</a>
+<a onclick="showPage('settings')">🔧 Settings</a>
+<div class="cart-icon" onclick="openCart()">
+🛒 Cart
+<span class="cart-count" id="cartCount">0</span>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Hero Section -->
+<div class="hero" id="heroSection">
+<h1 id="heroTitle">Welcome to Ghana Online Store</h1>
+<p id="heroTagline">Shop the best products at affordable prices</p>
+</div>
+
+<!-- Main Container -->
+<div class="container">
+
+<!-- Shop Page -->
+<div id="shopPage">
+<h2 class="section-title">🛍️ Our Products</h2>
+<div class="products-grid" id="productsGrid">
+<div style="text-align: center; padding: 50px; grid-column: 1/-1; color: #636e72;">
+<p style="font-size: 1.2em;">No products yet</p>
+<p>Admin needs to add products</p>
+</div>
+</div>
+</div>
+
+<!-- Admin Page -->
+<div id="adminPage" class="hidden">
+<h2 class="section-title">⚙️ Admin Panel</h2>
+<div class="admin-panel">
+<!-- Admin Lock Screen -->
+<div id="adminLock" class="admin-lock">
+<h3>🔐 Admin Access Required</h3>
+<p style="color:#666; margin-bottom:15px;">Only authorized staff can manage products</p>
+<input type="password" id="adminPasswordCheck" placeholder="Enter admin password">
+<br>
+<button class="btn btn-primary" onclick="verifyAdmin('products')" style="max-width:300px; margin-top:10px;">🔓 Unlock</button>
+<div id="adminProductsStatus" class="admin-status locked">Status: 🔒 Locked</div>
+</div>
+
+<!-- Admin Content (Hidden) -->
+<div id="adminContent" style="display:none;">
+<form id="productForm" onsubmit="saveProduct(event)">
+<input type="hidden" id="productId">
+<div class="form-group">
+<label>Product Image *</label>
+<div class="image-upload" onclick="document.getElementById('productImage').click()">
+<div id="uploadText">📷 Click to upload image from gallery</div>
+<img id="imagePreview" class="image-preview hidden" alt="Preview">
+<input type="file" id="productImage" accept="image/*" onchange="handleImageUpload(event)" style="display: none;" required>
+</div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>Product Name *</label><input type="text" id="productName" required placeholder="e.g., Wireless Headphones"></div>
+<div class="form-group"><label>Price (₵) *</label><input type="number" id="productPrice" step="0.01" required placeholder="0.00"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>Category *</label>
+<select id="productCategory" required>
+<option value="">Select Category</option>
+<option value="Electronics">Electronics</option>
+<option value="Fashion">Fashion</option>
+<option value="Cosmetic">Cosmetic</option>
+<option value="Sports">Sports</option>
+<option value="Books">Books</option>
+<option value="Other">Other</option>
+</select></div>
+<div class="form-group"><label>Stock Quantity *</label><input type="number" id="productStock" required placeholder="0"></div>
+</div>
+<div class="form-group"><label>Description *</label><textarea id="productDescription" rows="3" required placeholder="Describe your product..."></textarea></div>
+<button type="submit" class="btn btn-primary">💾 Save Product</button>
+<button type="button" class="btn btn-danger" onclick="clearForm()" style="margin-left:10px;">Clear</button>
+</form>
+<div class="product-list">
+<h3 style="margin-bottom:20px; color:#006400;">📦 Existing Products</h3>
+<table><thead><tr><th>Image</th><th>Name</th><th>Price</th><th>Stock</th><th>Category</th><th>Actions</th></tr></thead><tbody id="adminProductsTable"></tbody></table>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Settings Page -->
+<div id="settingsPage" class="hidden">
+<h2 class="section-title">🔧 Shop Settings</h2>
+<div class="settings-panel">
+<!-- Settings Lock Screen -->
+<div id="settingsLock" class="admin-lock">
+<h3>🔐 Settings Access Required</h3>
+<p style="color:#666; margin-bottom:15px;">Only authorized staff can change settings</p>
+<input type="password" id="settingsPasswordCheck" placeholder="Enter admin password">
+<br>
+<button class="btn btn-primary" onclick="verifyAdmin('settings')" style="max-width:300px; margin-top:10px;">🔓 Unlock</button>
+<div id="adminSettingsStatus" class="admin-status locked">Status: 🔒 Locked</div>
+</div>
+
+<!-- Settings Content (Hidden) -->
+<div id="settingsContent" style="display:none;">
+<div class="form-group"><label>🏪 Shop Name</label><input type="text" id="settingShopName" placeholder="Ghana Online Store"></div>
+<div class="form-group"><label>📝 Tagline</label><input type="text" id="settingTagline" placeholder="Best products at best prices"></div>
+<div class="form-group"><label>📱 WhatsApp Number *</label><input type="tel" id="settingWhatsapp" placeholder="233XXXXXXXXX"><small>Customers send orders to this number (include country code)</small></div>
+<div class="form-row">
+<div class="form-group"><label>💰 Tax Rate (%)</label><input type="number" id="settingTax" value="0" step="0.1"><small>Add VAT or other taxes</small></div>
+<div class="form-group"><label>🚚 Delivery Fee (₵)</label><input type="number" id="settingDelivery" value="0" step="0.01"><small>Flat delivery charge</small></div>
+</div>
+<div class="form-group"><label>🔐 Admin Password *</label><input type="password" id="settingPassword" placeholder="Create/change admin password"><small>This password protects Admin & Settings</small></div>
+<button class="btn btn-success" onclick="saveSettings()">💾 Save Settings</button>
+</div>
+
+<!-- Stats (Always Visible) -->
+<div style="margin-top:30px; padding-top:20px; border-top:2px solid #f1f2f6;">
+<h3 style="margin-bottom:15px; color:#006400;">📊 Shop Statistics</h3>
+<div class="stats-grid">
+<div class="stat-card"><h3 id="statProducts">0</h3><p>Products</p></div>
+<div class="stat-card"><h3 id="statOrders">0</h3><p>Orders</p></div>
+<div class="stat-card"><h3 id="statRevenue">₵0.00</h3><p>Revenue</p></div>
+</div>
+</div>
+
+<!-- Backup -->
+<div style="margin-top:20px;">
+<h3 style="margin-bottom:15px; color:#006400;">💾 Backup</h3>
+<button class="btn btn-primary" onclick="exportData()">📥 Export Data</button>
+<button class="btn btn-secondary" onclick="document.getElementById('importFile').click()" style="margin-top:10px;">📤 Import Data</button>
+<input type="file" id="importFile" style="display:none;" accept=".json" onchange="importData(event)">
+</div>
+
+<!-- Danger Zone -->
+<div style="margin-top:20px;">
+<button class="btn btn-danger" onclick="clearAllData()" style="width:100%;">⚠️ Clear All Data</button>
+</div>
+</div>
+</div>
+
+</div>
+
+<!-- Cart Modal -->
+<div id="cartModal" class="modal">
+<div class="modal-content">
+<div class="modal-header"><h2>🛒 Shopping Cart</h2><button class="close-btn" onclick="closeCart()">&times;</button></div>
+<div id="cartItems"></div>
+<div class="cart-total">Total: ₵<span id="cartTotal">0.00</span></div>
+<button class="checkout-btn" onclick="openCheckout()">📱 Proceed to Checkout (WhatsApp)</button>
+</div>
+</div>
+
+<!-- Checkout Modal -->
+<div id="checkoutModal" class="modal">
+<div class="modal-content">
+<div class="modal-header"><h2>📱 Checkout via WhatsApp</h2><button class="close-btn" onclick="closeCheckout()">&times;</button></div>
+<div class="checkout-form">
+<div class="form-group"><label>Your Name *</label><input type="text" id="customerName" required placeholder="John Doe"></div>
+<div class="form-group"><label>Phone Number *</label><input type="tel" id="customerPhone" required placeholder="024XXXXXXX"></div>
+<div class="form-group"><label>Delivery Address *</label><textarea id="customerAddress" rows="2" required placeholder="Enter your full address"></textarea></div>
+<div class="form-group"><label>Payment Method *</label>
+<select id="paymentMethod">
+<option value="Cash on Delivery">Cash on Delivery</option>
+<option value="MoMo">Mobile Money (MoMo)</option>
+<option value="Telecel">Telecel Cash</option>
+<option value="Bank Transfer">Bank Transfer</option>
+</select></div>
+<button class="btn btn-success" onclick="sendOrder()" style="width:100%; padding:15px; font-size:1.1em;">📲 Send Order via WhatsApp</button>
+</div>
+</div>
+</div>
+
+<div id="notification" class="notification"></div>
+
+<script>
+// State
+let products = JSON.parse(localStorage.getItem('store_products') || '[]');
+let cart = JSON.parse(localStorage.getItem('store_cart') || '[]');
+let orders = JSON.parse(localStorage.getItem('store_orders') || '[]');
+let currentImage = '';
+let adminUnlocked = {products: false, settings: false};
+
+// Settings
+let shopSettings = JSON.parse(localStorage.getItem('shop_settings') || '{"shopName":"Ghana Online Store","tagline":"Best products at best prices","whatsapp":"233XXXXXXXXX","taxRate":0,"deliveryFee":0,"adminPassword":""}');
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+applySettings();
+renderProducts();
+renderAdminProducts();
+updateCartCount();
+updateStats();
+});
+
+// Apply Settings to UI
+function applySettings() {
+document.getElementById('shopLogo').textContent = '🛒 ' + shopSettings.shopName;
+document.getElementById('heroTitle').textContent = 'Welcome to ' + shopSettings.shopName;
+document.getElementById('heroTagline').textContent = shopSettings.tagline;
+document.getElementById('settingShopName').value = shopSettings.shopName;
+document.getElementById('settingTagline').value = shopSettings.tagline;
+document.getElementById('settingWhatsapp').value = shopSettings.whatsapp;
+document.getElementById('settingTax').value = shopSettings.taxRate;
+document.getElementById('settingDelivery').value = shopSettings.deliveryFee;
+}
+
+// Navigation
+function showPage(page) {
+document.getElementById('shopPage').classList.add('hidden');
+document.getElementById('adminPage').classList.add('hidden');
+document.getElementById('settingsPage').classList.add('hidden');
+document.getElementById('heroSection').style.display = 'none';
+
+if(page === 'shop') {
+document.getElementById('shopPage').classList.remove('hidden');
+document.getElementById('heroSection').style.display = 'block';
+renderProducts();
+} else if(page === 'admin') {
+document.getElementById('adminPage').classList.remove('hidden');
+updateAdminLock('products');
+renderAdminProducts();
+} else if(page === 'settings') {
+document.getElementById('settingsPage').classList.remove('hidden');
+updateAdminLock('settings');
+updateStats();
+}
+}
+
+// Admin Password Verification
+function verifyAdmin(section) {
+const passwordInput = document.getElementById(section === 'products' ? 'adminPasswordCheck' : 'settingsPasswordCheck');
+const statusEl = document.getElementById(section === 'products' ? 'adminProductsStatus' : 'adminSettingsStatus');
+const enteredPassword = passwordInput.value;
+const savedPassword = shopSettings.adminPassword || '1234';
+
+if(!savedPassword) {
+showNotification('Please set an admin password in Settings first!', 'error');
+return;
+}
+
+if(enteredPassword === savedPassword) {
+adminUnlocked[section] = true;
+if(section === 'products') {
+document.getElementById('adminLock').style.display = 'none';
+document.getElementById('adminContent').style.display = 'block';
+statusEl.className = 'admin-status unlocked';
+statusEl.textContent = '✅ Status: Unlocked';
+} else {
+document.getElementById('settingsLock').style.display = 'none';
+document.getElementById('settingsContent').style.display = 'block';
+statusEl.className = 'admin-status unlocked';
+statusEl.textContent = '✅ Status: Unlocked';
+}
+passwordInput.value = '';
+showNotification('Access granted!', 'success');
+} else {
+showNotification('Wrong password!', 'error');
+statusEl.className = 'admin-status locked';
+statusEl.textContent = '❌ Status: Wrong password';
+}
+}
+
+function updateAdminLock(section) {
+if(section === 'products') {
+if(adminUnlocked.products) {
+document.getElementById('adminLock').style.display = 'none';
+document.getElementById('adminContent').style.display = 'block';
+document.getElementById('adminProductsStatus').className = 'admin-status unlocked';
+document.getElementById('adminProductsStatus').textContent = '✅ Status: Unlocked';
+} else {
+document.getElementById('adminLock').style.display = 'block';
+document.getElementById('adminContent').style.display = 'none';
+document.getElementById('adminProductsStatus').className = 'admin-status locked';
+document.getElementById('adminProductsStatus').textContent = '🔒 Status: Locked';
+}
+} else {
+if(adminUnlocked.settings) {
+document.getElementById('settingsLock').style.display = 'none';
+document.getElementById('settingsContent').style.display = 'block';
+document.getElementById('adminSettingsStatus').className = 'admin-status unlocked';
+document.getElementById('adminSettingsStatus').textContent = '✅ Status: Unlocked';
+} else {
+document.getElementById('settingsLock').style.display = 'block';
+document.getElementById('settingsContent').style.display = 'none';
+document.getElementById('adminSettingsStatus').className = 'admin-status locked';
+document.getElementById('adminSettingsStatus').textContent = '🔒 Status: Locked';
+}
+}
+}
+
+// Image Upload
+function handleImageUpload(event) {
+const file = event.target.files[0];
+if(!file) return;
+const reader = new FileReader();
+reader.onload = function(e) {
+currentImage = e.target.result;
+document.getElementById('imagePreview').src = currentImage;
+document.getElementById('imagePreview').classList.remove('hidden');
+document.getElementById('uploadText').classList.add('hidden');
+};
+reader.readAsDataURL(file);
+}
+
+// Save Product
+function saveProduct(event) {
+event.preventDefault();
+if(!currentImage) { showNotification('Please upload a product image!', 'error'); return; }
+
+const product = {
+id: document.getElementById('productId').value || Date.now().toString(),
+name: document.getElementById('productName').value,
+price: parseFloat(document.getElementById('productPrice').value),
+category: document.getElementById('productCategory').value,
+stock: parseInt(document.getElementById('productStock').value),
+description: document.getElementById('productDescription').value,
+image: currentImage,
+date: new Date().toISOString()
+};
+
+const index = products.findIndex(p => p.id === product.id);
+if(index >= 0) products[index] = product;
+else products.push(product);
+
+localStorage.setItem('store_products', JSON.stringify(products));
+showNotification('Product saved!', 'success');
+clearForm();
+renderAdminProducts();
+renderProducts();
+updateStats();
+}
+
+// Render Products
+function renderProducts() {
+const grid = document.getElementById('productsGrid');
+if(products.length === 0) {
+grid.innerHTML = '<div style="text-align:center; padding:50px; grid-column:1/-1; color:#636e72;"><p style="font-size:1.2em;">No products yet</p><p>Admin needs to add products</p></div>';
+return;
+}
+grid.innerHTML = products.map(p => `
+<div class="product-card">
+<img src="${p.image}" alt="${p.name}" class="product-image">
+<div class="product-info">
+<div class="product-name">${p.name}</div>
+<div class="product-description">${p.description}</div>
+<div class="product-price">₵${p.price.toFixed(2)}</div>
+<button class="add-to-cart" onclick="addToCart('${p.id}')" ${p.stock <= 0 ? 'disabled' : ''}>
+${p.stock <= 0 ? 'Out of Stock' : '🛒 Add to Cart'}
+</button>
+</div>
+</div>
+`).join('');
+}
+
+// Render Admin Products Table
+function renderAdminProducts() {
+const tbody = document.getElementById('adminProductsTable');
+if(products.length === 0) {
+tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">No products yet</td></tr>';
+return;
+}
+tbody.innerHTML = products.map(p => `
+<tr>
+<td><img src="${p.image}" alt="${p.name}"></td>
+<td>${p.name}</td>
+<td>₵${p.price.toFixed(2)}</td>
+<td>${p.stock}</td>
+<td>${p.category}</td>
+<td class="action-btns">
+<button class="action-btn btn-primary" onclick="editProduct('${p.id}')">✏️</button>
+<button class="action-btn btn-danger" onclick="deleteProduct('${p.id}')">🗑️</button>
+</td>
+</tr>
+`).join('');
+}
+
+// Edit/Delete Product
+function editProduct(id) {
+const p = products.find(x => x.id === id);
+if(!p) return;
+document.getElementById('productId').value = p.id;
+document.getElementById('productName').value = p.name;
+document.getElementById('productPrice').value = p.price;
+document.getElementById('productCategory').value = p.category;
+document.getElementById('productStock').value = p.stock;
+document.getElementById('productDescription').value = p.description;
+currentImage = p.image;
+document.getElementById('imagePreview').src = currentImage;
+document.getElementById('imagePreview').classList.remove('hidden');
+document.getElementById('uploadText').classList.add('hidden');
+window.scrollTo(0,0);
+}
+
+function deleteProduct(id) {
+if(!confirm('Delete this product?')) return;
+products = products.filter(p => p.id !== id);
+localStorage.setItem('store_products', JSON.stringify(products));
+renderAdminProducts();
+renderProducts();
+updateStats();
+showNotification('Product deleted!', 'success');
+}
+
+function clearForm() {
+document.getElementById('productForm').reset();
+document.getElementById('productId').value = '';
+document.getElementById('imagePreview').classList.add('hidden');
+document.getElementById('uploadText').classList.remove('hidden');
+currentImage = '';
+}
+
+// Cart Functions
+function addToCart(productId) {
+const product = products.find(p => p.id === productId);
+if(!product || product.stock <= 0) { showNotification('Out of stock!', 'error'); return; }
+const existing = cart.find(item => item.id === productId);
+if(existing) {
+if(existing.quantity < product.stock) existing.quantity++;
+else { showNotification('Not enough stock!', 'error'); return; }
+} else cart.push({...product, quantity: 1});
+localStorage.setItem('store_cart', JSON.stringify(cart));
+updateCartCount();
+showNotification('Added to cart!', 'success');
+}
+
+function updateCartCount() {
+document.getElementById('cartCount').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+}
+
+function openCart() {
+const modal = document.getElementById('cartModal');
+const container = document.getElementById('cartItems');
+if(cart.length === 0) {
+container.innerHTML = '<div style="text-align:center; padding:40px; color:#636e72;"><p style="font-size:3em; margin-bottom:15px;">🛒</p><p>Your cart is empty</p></div>';
+} else {
+let total = 0;
+container.innerHTML = cart.map((item, index) => {
+total += item.price * item.quantity;
+return `<div class="cart-item">
+<img src="${item.image}" alt="${item.name}" class="cart-item-image">
+<div class="cart-item-info">
+<div class="cart-item-name">${item.name}</div>
+<div class="cart-item-price">₵${item.price.toFixed(2)}</div>
+<div class="cart-item-actions">
+<button class="qty-btn" onclick="updateCartQty(${index}, -1)">-</button>
+<span>${item.quantity}</span>
+<button class="qty-btn" onclick="updateCartQty(${index}, 1)">+</button>
+<button class="btn btn-danger" style="padding:5px 10px; margin-left:10px;" onclick="removeFromCart(${index})">🗑️</button>
+</div>
+</div>
+</div>`;
+}).join('');
+document.getElementById('cartTotal').textContent = total.toFixed(2);
+}
+modal.classList.add('active');
+}
+
+function closeCart() { document.getElementById('cartModal').classList.remove('active'); }
+
+function updateCartQty(index, change) {
+const item = cart[index];
+const product = products.find(p => p.id === item.id);
+const newQty = item.quantity + change;
+if(newQty <= 0) { removeFromCart(index); return; }
+if(newQty > product.stock) { showNotification('Not enough stock!', 'error'); return; }
+item.quantity = newQty;
+localStorage.setItem('store_cart', JSON.stringify(cart));
+openCart();
+updateCartCount();
+}
+
+function removeFromCart(index) {
+cart.splice(index, 1);
+localStorage.setItem('store_cart', JSON.stringify(cart));
+openCart();
+updateCartCount();
+}
+
+// Checkout
+function openCheckout() {
+if(cart.length === 0) { showNotification('Cart is empty!', 'error'); return; }
+closeCart();
+document.getElementById('checkoutModal').classList.add('active');
+}
+
+function closeCheckout() { document.getElementById('checkoutModal').classList.remove('active'); }
+
+function sendOrder() {
+const name = document.getElementById('customerName').value;
+const phone = document.getElementById('customerPhone').value;
+const address = document.getElementById('customerAddress').value;
+const payment = document.getElementById('paymentMethod').value;
+if(!name || !phone || !address) { showNotification('Fill all fields!', 'error'); return; }
+
+let subtotal = 0;
+let message = `*NEW ORDER - ${shopSettings.shopName}*%0A%0A`;
+message += `*Customer:* ${name}%0A*Phone:* ${phone}%0A*Address:* ${address}%0A*Payment:* ${payment}%0A%0A*Order:*%0A`;
+
+cart.forEach(item => {
+const itemTotal = item.price * item.quantity;
+subtotal += itemTotal;
+message += `• ${item.name} x${item.quantity} = ₵${itemTotal.toFixed(2)}%0A`;
+});
+
+const tax = subtotal * (shopSettings.taxRate / 100);
+const delivery = shopSettings.deliveryFee;
+const total = subtotal + tax + delivery;
+
+if(tax > 0) message += `%0A*Tax:* ₵${tax.toFixed(2)}`;
+if(delivery > 0) message += `%0A*Delivery:* ₵${delivery.toFixed(2)}`;
+message += `%0A*TOTAL: ₵${total.toFixed(2)}*`;
+
+const whatsappURL = `https://wa.me/${shopSettings.whatsapp}?text=${message}`;
+window.open(whatsappURL, '_blank');
+
+// Save order
+orders.push({id: Date.now().toString(), date: new Date().toISOString(), customer: {name, phone, address}, payment, items: [...cart], subtotal, tax, delivery, total});
+localStorage.setItem('store_orders', JSON.stringify(orders));
+
+// Update stock & clear cart
+cart.forEach(item => {
+const product = products.find(p => p.id === item.id);
+if(product) product.stock -= item.quantity;
+});
+localStorage.setItem('store_products', JSON.stringify(products));
+cart = [];
+localStorage.setItem('store_cart', JSON.stringify(cart));
+updateCartCount();
+renderProducts();
+closeCheckout();
+updateStats();
+showNotification('Order sent via WhatsApp!', 'success');
+}
+
+// Settings
+function saveSettings() {
+shopSettings.shopName = document.getElementById('settingShopName').value;
+shopSettings.tagline = document.getElementById('settingTagline').value;
+shopSettings.whatsapp = document.getElementById('settingWhatsapp').value;
+shopSettings.taxRate = parseFloat(document.getElementById('settingTax').value) || 0;
+shopSettings.deliveryFee = parseFloat(document.getElementById('settingDelivery').value) || 0;
+const newPassword = document.getElementById('settingPassword').value;
+if(newPassword) shopSettings.adminPassword = newPassword;
+localStorage.setItem('shop_settings', JSON.stringify(shopSettings));
+applySettings();
+showNotification('Settings saved!', 'success');
+}
+
+function updateStats() {
+document.getElementById('statProducts').textContent = products.length;
+document.getElementById('statOrders').textContent = orders.length;
+const revenue = orders.reduce((sum, o) => sum + o.total, 0);
+document.getElementById('statRevenue').textContent = '₵' + revenue.toFixed(2);
+}
+
+// Backup
+function exportData() {
+const data = {products, orders, settings: shopSettings, date: new Date().toISOString()};
+const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url; a.download = `store-backup-${new Date().toISOString().split('T')[0]}.json`;
+a.click();
+showNotification('Data exported!', 'success');
+}
+
+function importData(event) {
+const file = event.target.files[0];
+if(!file) return;
+const reader = new FileReader();
+reader.onload = function(e) {
+try {
+const data = JSON.parse(e.target.result);
+if(confirm('Import this backup? Current data will be replaced.')) {
+if(data.products) { products = data.products; localStorage.setItem('store_products', JSON.stringify(products)); }
+if(data.orders) { orders = data.orders; localStorage.setItem('store_orders', JSON.stringify(orders)); }
+if(data.settings) { shopSettings = data.settings; localStorage.setItem('shop_settings', JSON.stringify(shopSettings)); }
+applySettings();
+renderProducts();
+renderAdminProducts();
+updateStats();
+updateCartCount();
+showNotification('Data imported!', 'success');
+}
+} catch(err) { showNotification('Invalid file!', 'error'); }
+};
+reader.readAsText(file);
+event.target.value = '';
+}
+
+function clearAllData() {
+if(!confirm('⚠️ Delete ALL data? This cannot be undone!')) return;
+localStorage.removeItem('store_products');
+localStorage.removeItem('store_cart');
+localStorage.removeItem('store_orders');
+localStorage.removeItem('shop_settings');
+products = []; cart = []; orders = [];
+shopSettings = {shopName:'Hikky~Online Store', tagline:'Best products at best prices', whatsapp:'233XXXXXXXXX', taxRate:0, deliveryFee:0, adminPassword:''};
+applySettings();
+renderProducts();
+renderAdminProducts();
+updateStats();
+updateCartCount();
+adminUnlocked = {products: false, settings: false};
+updateAdminLock('products');
+updateAdminLock('settings');
+showNotification('All data cleared!', 'success');
+}
+
+// Notification
+function showNotification(message, type = 'success') {
+const notif = document.getElementById('notification');
+notif.textContent = message;
+notif.className = 'notification active ' + (type === 'error' ? 'error' : '');
+setTimeout(() => notif.classList.remove('active'), 3000);
+}
+
+// Close modals on outside click
+window.onclick = function(event) {
+if(event.target.classList.contains('modal')) event.target.classList.remove('active');
+}
+</script>
+</body>
+</html>
